@@ -1,0 +1,201 @@
+
+project: Olist Semantic Analytics
+database: olist_warehouse
+schema: semantic
+dialect: postgres
+currency: BRL
+
+description: >
+  E-commerce analytics platform for business, product,
+  market, financial and operational analysis.
+
+views:
+
+  sales:
+    table: semantic.sales
+    description: Merchandise sales from delivered orders only.
+    grain: One row per order item.
+    dimensions:
+      - order_id
+      - order_item_id
+      - date_id
+      - year
+      - quarter
+      - month
+      - month_name
+      - product_id
+      - product_category
+      - customer_id
+      - customer_unique_id
+      - customer_city
+      - customer_state
+      - seller_id
+      - seller_city
+      - seller_state
+    measures:
+      - sales_amount
+      - freight_amount
+      - total_item_value
+
+  orders:
+    table: semantic.orders
+    description: All customer orders, including cancelled orders.
+    grain: One row per order.
+    dimensions:
+      - order_id
+      - customer_id
+      - customer_unique_id
+      - customer_city
+      - customer_state
+      - date_id
+      - year
+      - quarter
+      - month
+      - month_name
+      - order_status
+      - purchase_timestamp
+      - delivery_date
+      - estimated_delivery_date
+      - is_on_time
+      - missing_timestamp_flag
+    measures:
+      - delivery_days
+      - is_delivered
+      - is_cancelled
+
+  payments:
+    table: semantic.payments
+    description: Customer payment transactions across all order statuses.
+    grain: One row per payment record.
+    dimensions:
+      - order_id
+      - payment_sequential
+      - date_id
+      - year
+      - month
+      - month_name
+      - customer_unique_id
+      - customer_state
+      - order_status
+      - payment_type
+      - payment_installments
+    measures:
+      - payment_value
+
+  reviews:
+    table: semantic.reviews
+    description: Customer reviews with valid scores from 1 to 5.
+    grain: One row per source review record.
+    dimensions:
+      - review_id
+      - order_id
+      - date_id
+      - order_status
+      - customer_unique_id
+      - customer_state
+      - is_on_time
+    measures:
+      - review_score
+      - delivery_days
+
+  business_kpis:
+    table: semantic.business_kpis
+    description: Overall business performance without date filters.
+    grain: One aggregated row.
+    measures:
+      - total_sales
+      - total_freight
+      - total_items_sold
+      - total_orders
+      - delivered_orders
+      - cancelled_orders
+      - total_customers
+      - avg_delivery_days
+      - cancellation_rate
+      - on_time_delivery_rate
+      - avg_review_score
+      - average_order_value
+
+metrics:
+
+  total_sales:
+    description: Merchandise sales excluding freight.
+    view: semantic.sales
+    expression: SUM(sales_amount)
+
+  total_orders:
+    description: Total orders across all statuses.
+    view: semantic.orders
+    expression: COUNT(*)
+
+  delivered_orders:
+    description: Successfully delivered orders.
+    view: semantic.orders
+    expression: SUM(is_delivered)
+
+  total_customers:
+    description: Number of distinct customers.
+    view: semantic.orders
+    expression: COUNT(DISTINCT customer_unique_id)
+
+  total_items_sold:
+    description: Number of delivered order items.
+    view: semantic.sales
+    expression: COUNT(*)
+
+  total_freight:
+    description: Freight charges for delivered order items.
+    view: semantic.sales
+    expression: SUM(freight_amount)
+
+  average_order_value:
+    description: Delivered merchandise sales divided by delivered orders.
+    view: semantic.business_kpis
+    expression: average_order_value
+
+  cancellation_rate:
+    description: Percentage of orders that were cancelled.
+    view: semantic.orders
+    expression: 100.0 * SUM(is_cancelled) / NULLIF(COUNT(*), 0)
+
+  average_delivery_time:
+    description: Average valid delivery duration in calendar days.
+    view: semantic.orders
+    expression: AVG(delivery_days)
+
+  on_time_delivery_rate:
+    description: Percentage of deliveries with valid classification delivered on time.
+    view: semantic.orders
+    expression: >
+      100.0 * COUNT(*) FILTER (WHERE is_on_time = TRUE)
+      / NULLIF(COUNT(is_on_time), 0)
+
+  customer_satisfaction:
+    description: Average valid customer review score out of five.
+    view: semantic.reviews
+    expression: AVG(review_score)
+
+  total_payment_value:
+    description: Total recorded payment amounts, not recognized revenue.
+    view: semantic.payments
+    expression: SUM(payment_value)
+
+rules:
+  - Use only approved semantic views.
+  - Generate read-only SELECT queries.
+  - Never modify or delete database records.
+  - Use PostgreSQL syntax.
+  - All monetary values are in BRL.
+  - Sales already exclude non-delivered orders.
+  - Do not treat freight charges as merchandise sales.
+  - Do not treat payment amounts as profit.
+  - Use customer_unique_id for unique customer counts.
+  - Use NULLIF to prevent division by zero.
+  - Never invent tables or columns.
+  - Aggregate facts separately before combining different grains.
+  - Do not directly join sales, payments and reviews for aggregation.
+  - Use business_kpis only for unfiltered overall metrics.
+  - For filtered average order value, aggregate sales and delivered orders separately using identical filters.
+  - Use year and month together for monthly trends.
+  - Dates represent order purchase dates unless otherwise specified.
+  - Do not invent cost, profit or profit margin metrics.

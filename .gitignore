@@ -1,0 +1,44 @@
+.env
+venv/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+data/raw/
+data/processed/
+*.pyc# Secrets — keep .env.example as a public template
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Python / IDE / OS
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local dataset and reports
+/data/
+*.csv
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+warehouse_schema.sql
+*.zip
+
+# Temporary upgrades and backups
+*.bak
+app_old.py
+app_v2.py
+app_v4.py
+install_v4.py
+
