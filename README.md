@@ -18,6 +18,27 @@ This is an end-to-end data analytics portfolio project using historical Brazilia
 | Warehouse rebuild verification | 21/21 matching object checks |
 | Business KPI verification | 12/12 matching KPIs |
 
+## Application Screenshots
+
+### Executive Dashboard
+![Executive Dashboard](docs/dashboard.png)
+
+### Finance Dashboard
+![Finance Dashboard](docs/finance.png)
+
+### AI-Powered Text-to-SQL
+![Business Question](docs/text-to-sql1.png)
+
+### Interactive Analysis Results
+![Analysis Results](docs/text-to-sql2.png)
+
+### AI-Generated SQL
+![Generated SQL](docs/generated-sql.png)
+
+### Personalized Dashboard
+![Personalized Dashboard](docs/my-dashboard.png)
+
+
 ## The business problem
 
 Business managers often need answers about sales, customers, payment methods, deliveries and satisfaction without relying on a separate SQL query from an analyst for every question. The same metrics should have consistent definitions across different dashboards.
