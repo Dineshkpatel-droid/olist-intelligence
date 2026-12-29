@@ -1045,6 +1045,14 @@ def insights(frame,sql,key):
                 st.markdown('<div style="color:#dbe9fa;line-height:1.55;margin:6px 0">'+escape(line)+'</div>',unsafe_allow_html=True)
 
 
+@st.dialog("Rename saved chart")
+def rename_saved_pin(owner, pid, original_title):
+    title = st.text_input("Card title", value=original_title, key=f"rename_title_{pid}_{original_title}")
+    if st.button("Save name", type="primary", disabled=not title.strip(), key=f"rename_save_{pid}"):
+        board(owner, "rename", pid, title.strip())
+        st.rerun()
+
+
 def personal():
     pins=board(profile)
     st.subheader("My dashboard")
@@ -1073,22 +1081,23 @@ def personal():
                     render_result_table(data,235)
             except Exception as error:
                 st.warning(str(error))
-            with st.expander("Manage card"):
-                title=st.text_input("Title",pin["title"],key=f"title_{pid}_{pin['title']}")
-                a,b,c=st.columns(3)
-                if a.button("Save",key=f"name{pid}",disabled=not title.strip()):
-                    board(profile,"rename",pid,title.strip())
+            with st.container(horizontal=True, gap="small"):
+                if st.button("Rename", key=f"rename_pin_{pid}", help="Change the card title"):
+                    rename_saved_pin(profile, pid, pin["title"])
+                if len(pins) > 1:
+                    if st.button("↑ Up", key=f"up{pid}", disabled=i == 0,
+                                 help="Move this card one position earlier in the dashboard order"):
+                        board(profile, "move", pid, -1)
+                        st.rerun()
+                    if st.button("↓ Down", key=f"down{pid}", disabled=i == len(pins) - 1,
+                                 help="Move this card one position later in the dashboard order"):
+                        board(profile, "move", pid, 1)
+                        st.rerun()
+                if st.button("SQL", key=f"pin_sql_{pid}", help="View the saved SQL query"):
+                    sql_panel(pin["sql"])
+                if st.button("Remove", key=f"del{pid}", help="Unpin this card only; warehouse data is unchanged"):
+                    board(profile, "delete", pid)
                     st.rerun()
-                if b.button("Earlier",key=f"up{pid}",disabled=i==0):
-                    board(profile,"move",pid,-1)
-                    st.rerun()
-                if c.button("Later",key=f"down{pid}",disabled=i==len(pins)-1):
-                    board(profile,"move",pid,1)
-                    st.rerun()
-                if st.button("Remove pin",key=f"del{pid}"):
-                    board(profile,"delete",pid)
-                    st.rerun()
-                st.code(pretty_sql(pin["sql"]),language="sql",wrap_lines=True)
 
 # --- Navigation -----------------------------------------------------------
 
